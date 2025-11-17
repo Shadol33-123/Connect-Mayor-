@@ -88,7 +88,7 @@ export default function ProfileEditor({ children }: ProfileEditorProps) {
           banner_style: selectedBanner,
           avatar_url: avatarUrl
         })
-        .eq('user_id', profileQuery.data?.id);
+  .eq('user_id', profileQuery.data?.user_id);
 
       if (error) throw error;
 

@@ -274,7 +274,7 @@ export default function Profile() {
             <ul className="text-sm text-slate-700 space-y-1">
               <li>Progreso: {p?.show_progress ? 'Visible' : 'Oculto'}</li>
               <li>Logros: {p?.show_achievements ? 'Visible' : 'Oculto'}</li>
-              <li>Datos personales: {p?.show_personal ? 'Visible' : 'Oculto'}</li>
+              <li>Edad: {p?.show_personal ? 'Visible' : 'Oculta'}</li>
             </ul>
           </Card>
           <Card className="rounded-2xl p-5 flex items-center justify-center text-slate-600 text-sm">
@@ -352,12 +352,10 @@ export default function Profile() {
             <h3 className="text-base font-semibold mb-2">Datos personales</h3>
             {showPersonal ? (
               <ul className="text-sm text-slate-700 space-y-1">
-                {p?.age !== null && p?.age !== undefined && <li>Edad: {p.age}</li>}
-                {p?.rut && <li>RUT: {p.rut}</li>}
-                {!p?.age && !p?.rut && <li className="text-slate-500">Sin datos ingresados.</li>}
+                {p?.age !== null && p?.age !== undefined ? <li>Edad: {p.age}</li> : <li className="text-slate-500">Sin datos ingresados.</li>}
               </ul>
             ) : (
-              <div className="text-sm text-slate-500">Datos personales ocultos (según tu configuración).</div>
+              <div className="text-sm text-slate-500">Edad oculta (según tu configuración).</div>
             )}
           </Card>
         </div>

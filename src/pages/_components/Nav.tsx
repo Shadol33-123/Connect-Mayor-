@@ -3,6 +3,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useEffect, useState, useRef } from 'react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useUserProfile } from '@/hooks/useUserProfile';
+import { useAppSettings } from '@/hooks/useAppSettings';
+import { UpgradePlanModal } from '@/components/UpgradePlanModal';
 import ProfileEditor from '@/components/ProfileEditor';
 
 export default function Nav() {
@@ -17,6 +19,8 @@ export default function Nav() {
     unreadCount: number; markAllRead: () => void;
   };
   const { data: profile } = useUserProfile();
+  const { data: appSettings } = useAppSettings();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -33,11 +37,12 @@ export default function Nav() {
 
   const unread = unreadCount || 0;
   return (
+    <>
     <nav className="sticky top-0 z-20 bg-white/90 backdrop-blur border-b text-sm">
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2 group" aria-label="Inicio">
-          <img src="/logo.png" alt="Logo" className="w-9 h-9 rounded-full ring-2 ring-blue-100 shadow-sm" />
+          <img src="/logo.svg" alt="Logo" className="w-9 h-9 rounded-full ring-2 ring-blue-100 shadow-sm" />
           <div className="leading-tight">
             <div className="text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition">Connect! Mayor</div>
             <div className="text-[10px] text-orange-500">Modo Desarrollo (Mock DB)</div>
@@ -55,16 +60,17 @@ export default function Nav() {
         </button>
 
         {/* Center menu: only when authenticated */}
-        <div className="hidden md:flex items-center gap-2">
+  <div className="hidden md:flex items-center gap-2 text-[15px]">
           <MenuItem to="/" label="Inicio" />
           <MenuItem to="/profile" label="Perfil" />
           <MenuItem to="/lessons" label="Lecciones" />
+          <MenuItem to="/exercises" label="Ejercicios guiados" />
           <MenuItem to="/ranking" label="Ranking" />
           <MenuItem to="/comunidad" label="Comunidad" />
         </div>
 
         {/* Right actions */}
-        <div className="hidden md:flex items-center gap-2">
+  <div className="hidden md:flex items-center gap-2">
           {user ? (
             <>
               {/* Notifications bell */}
@@ -111,6 +117,16 @@ export default function Nav() {
                   </div>
                 )}
               </div>
+              {/* Upgrade button (if monetization enabled or preview state) */}
+              {user && (
+                <button
+                  onClick={() => setUpgradeOpen(true)}
+                  className="relative px-3 py-1.5 rounded-xl bg-violet-600 text-white text-[12px] font-medium shadow hover:bg-violet-700 focus-visible:ring-2 focus-visible:ring-violet-400 overflow-hidden"
+                >
+                  <span className="absolute inset-0 rounded-xl ring-2 ring-violet-400 animate-pulse opacity-40" aria-hidden />
+                  Mejorar plan
+                </button>
+              )}
               {/* Profile */}
               <div ref={profileRef} className="relative">
                 <button
@@ -172,8 +188,22 @@ export default function Nav() {
       </div>
 
       {/* Mobile drawer (right slide-out) */}
-      {open && <MobileDrawer onClose={() => setOpen(false)} userEmail={user?.email} onSignOut={() => { setOpen(false); signOut(); }} />}
-    </nav>
+      {open && (
+        <MobileDrawer
+          onClose={() => setOpen(false)}
+          userEmail={user?.email}
+          unreadCount={unread}
+          onSignOut={() => { setOpen(false); signOut(); }}
+        />
+      )}
+  </nav>
+  <UpgradePlanModal
+      open={upgradeOpen}
+      onClose={() => setUpgradeOpen(false)}
+      monetizationEnabled={!!appSettings?.monetizationEnabled}
+      planStatus={(profile as any)?.plan_status}
+    />
+  </>
   );
 }
 
@@ -183,8 +213,8 @@ function MenuItem({ to, label }: { to: string; label: string }) {
       to={to}
       className={({ isActive }) =>
         (isActive
-          ? 'px-3.5 py-2 rounded-xl bg-blue-100 text-blue-700 font-medium text-[13px]'
-          : 'px-3.5 py-2 rounded-xl text-slate-700 hover:bg-slate-100 text-[13px]')
+          ? 'px-4 py-2.5 rounded-xl bg-blue-100 text-blue-700 font-medium text-[14px]'
+          : 'px-4 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-[14px]')
       }
       end={to === '/'}
     >
@@ -193,44 +223,95 @@ function MenuItem({ to, label }: { to: string; label: string }) {
   );
 }
 
-function MobileDrawer({ onClose, userEmail, onSignOut }: { onClose: () => void; userEmail?: string | null; onSignOut: () => void }) {
+function MobileDrawer({ onClose, userEmail, onSignOut, unreadCount }: { onClose: () => void; userEmail?: string | null; onSignOut: () => void; unreadCount?: number }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  const [shown, setShown] = useState(false);
+  useEffect(() => { setShown(true); }, []);
   return (
     <div className="md:hidden">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/40 z-40" onClick={onClose} aria-hidden />
-      {/* Panel */}
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" onClick={onClose} aria-hidden />
+      {/* Right side drawer */}
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed top-0 right-0 h-full w-80 max-w-[85%] bg-white z-50 shadow-xl border-l transform transition-transform duration-300 ease-out translate-x-0"
+        className={`fixed inset-y-0 right-0 z-50 w-[min(92vw,420px)] max-w-full bg-gradient-to-b from-white to-slate-50/95 supports-[backdrop-filter]:backdrop-blur-md flex flex-col shadow-2xl border-l transform transition-transform duration-300 ease-out ${shown ? 'translate-x-0' : 'translate-x-full'}`}
       >
-        <div className="flex items-center justify-between p-4 border-b">
-          <div className="flex items-center gap-2">
-            <img src="/logo.png" alt="Logo" className="w-7 h-7 rounded-full" />
-            <span className="font-semibold text-sm">Menú</span>
-          </div>
-          <button aria-label="Cerrar menú" onClick={onClose} className="w-9 h-9 rounded-lg bg-slate-100">✕</button>
-        </div>
-        <nav className="p-3 grid gap-1 text-sm">
-          <NavLink className="px-3 py-2 rounded-lg hover:bg-slate-100" to="/profile" onClick={onClose}>Perfil</NavLink>
-          <NavLink className="px-3 py-2 rounded-lg hover:bg-slate-100" to="/lessons" onClick={onClose}>Lecciones</NavLink>
-          <NavLink className="px-3 py-2 rounded-lg hover:bg-slate-100" to="/ranking" onClick={onClose}>Ranking</NavLink>
-          <NavLink className="px-3 py-2 rounded-lg hover:bg-slate-100" to="/comunidad" onClick={onClose}>Comunidad</NavLink>
-        </nav>
-        <div className="mt-auto p-4 border-t">
-          {userEmail ? (
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-700 truncate max-w-[60%]">{userEmail}</span>
-              <button onClick={onSignOut} className="text-red-600 font-medium">Salir</button>
+        <div className="flex items-center justify-between px-5 py-4 border-b bg-gradient-to-r from-blue-600 to-emerald-600 text-white">
+          <div className="flex items-center gap-3">
+            <img src="/logo.svg" alt="Logo" className="w-10 h-10 rounded-full ring-2 ring-white/60" />
+            <div className="flex flex-col leading-tight">
+              <span className="font-semibold text-lg">Menú</span>
+              {userEmail && <span className="text-[11px] opacity-90 truncate max-w-[220px]">{userEmail}</span>}
             </div>
-          ) : (
-            <Link to="/login" onClick={onClose} className="inline-flex px-4 py-2 rounded-xl bg-slate-900 text-white">Ingresar</Link>
-          )}
+          </div>
+          <button aria-label="Cerrar menú" onClick={onClose} className="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-xl grid place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">✕</button>
+        </div>
+        <div className="p-5">
+          <div className="text-[11px] uppercase tracking-wide text-slate-500 mb-2">Navegación</div>
+          <nav className="grid gap-2 text-[16px]">
+            <NavLink to="/profile" onClick={onClose} className={({isActive}) => `group flex items-center gap-3 px-5 py-3.5 rounded-xl border bg-white shadow-sm hover:bg-slate-50 ${isActive ? 'ring-2 ring-blue-500/40 bg-blue-50 border-blue-100' : 'border-slate-200'}`}>
+              <span aria-hidden className="w-5 h-5 text-slate-600">👤</span>
+              <span className="flex-1">Perfil</span>
+              <span aria-hidden className="opacity-40 group-hover:opacity-70">›</span>
+            </NavLink>
+            <NavLink to="/lessons" onClick={onClose} className={({isActive}) => `group flex items-center gap-3 px-5 py-3.5 rounded-xl border bg-white shadow-sm hover:bg-slate-50 ${isActive ? 'ring-2 ring-blue-500/40 bg-blue-50 border-blue-100' : 'border-slate-200'}`}>
+              <span aria-hidden className="w-5 h-5 text-slate-600">📚</span>
+              <span className="flex-1">Lecciones</span>
+              <span aria-hidden className="opacity-40 group-hover:opacity-70">›</span>
+            </NavLink>
+            <NavLink to="/exercises" onClick={onClose} className={({isActive}) => `group flex items-center gap-3 px-5 py-3.5 rounded-xl border bg-white shadow-sm hover:bg-slate-50 ${isActive ? 'ring-2 ring-blue-500/40 bg-blue-50 border-blue-100' : 'border-slate-200'}`}>
+              <span aria-hidden className="w-5 h-5 text-slate-600">🎯</span>
+              <span className="flex-1">Ejercicios guiados</span>
+              <span aria-hidden className="opacity-40 group-hover:opacity-70">›</span>
+            </NavLink>
+            <NavLink to="/ranking" onClick={onClose} className={({isActive}) => `group flex items-center gap-3 px-5 py-3.5 rounded-xl border bg-white shadow-sm hover:bg-slate-50 ${isActive ? 'ring-2 ring-blue-500/40 bg-blue-50 border-blue-100' : 'border-slate-200'}`}>
+              <span aria-hidden className="w-5 h-5 text-slate-600">🏆</span>
+              <span className="flex-1">Ranking</span>
+              <span aria-hidden className="opacity-40 group-hover:opacity-70">›</span>
+            </NavLink>
+            <NavLink to="/comunidad" onClick={onClose} className={({isActive}) => `group flex items-center gap-3 px-5 py-3.5 rounded-xl border bg-white shadow-sm hover:bg-slate-50 ${isActive ? 'ring-2 ring-blue-500/40 bg-blue-50 border-blue-100' : 'border-slate-200'}`}>
+              <span aria-hidden className="w-5 h-5 text-slate-600">💬</span>
+              <span className="flex-1">Comunidad</span>
+              <span aria-hidden className="opacity-40 group-hover:opacity-70">›</span>
+            </NavLink>
+            <NavLink to="/notifications" onClick={onClose} className={({isActive}) => `group flex items-center gap-3 px-5 py-3.5 rounded-xl border bg-white shadow-sm hover:bg-slate-50 ${isActive ? 'ring-2 ring-blue-500/40 bg-blue-50 border-blue-100' : 'border-slate-200'}`}>
+              <span aria-hidden className="w-5 h-5 text-slate-600">🔔</span>
+              <span className="flex-1">Notificaciones</span>
+              {unreadCount && unreadCount > 0 && (
+                <span className="ml-2 inline-flex items-center justify-center min-w-[22px] h-[22px] px-1 rounded-full bg-red-500 text-white text-[11px]">{unreadCount}</span>
+              )}
+            </NavLink>
+          </nav>
+        </div>
+        <div className="px-5">
+          <div className="mt-3 p-4 rounded-xl border bg-white shadow-sm">
+            <div className="text-sm font-medium text-slate-800 mb-1">¿Necesitas ayuda?</div>
+            <div className="text-[13px] text-slate-600">Escríbenos a
+              <a className="ml-1 text-blue-600 hover:underline" href="mailto:connect.mayor@outlook.com">connect.mayor@outlook.com</a>
+            </div>
+          </div>
+        </div>
+        <div className="mt-auto p-5 border-t bg-white/80 pb-[env(safe-area-inset-bottom)]">
+          <div className="flex items-center justify-between mb-4">
+            {userEmail ? (
+              <>
+                <span className="text-sm text-slate-700 truncate max-w-[60%]">{userEmail}</span>
+                <button onClick={onSignOut} className="px-5 py-2.5 rounded-xl bg-red-600 text-white shadow-sm">Salir</button>
+              </>
+            ) : (
+              <Link to="/login" onClick={onClose} className="inline-flex px-5 py-3 rounded-xl bg-slate-900 text-white">Ingresar</Link>
+            )}
+          </div>
+          <div className="flex items-center gap-3" aria-label="Redes sociales">
+            <a href="https://www.instagram.com/connect.mayor/" className="w-11 h-11 rounded-xl bg-slate-100 grid place-items-center shadow-sm" aria-label="Instagram">📷</a>
+            <a href="https://www.youtube.com/@ConnectMayor" className="w-11 h-11 rounded-xl bg-slate-100 grid place-items-center shadow-sm" aria-label="YouTube">▶️</a>
+            <a href="https://x.com/ConnectMayor" className="w-11 h-11 rounded-xl bg-slate-100 grid place-items-center shadow-sm" aria-label="X">𝕏</a>
+          </div>
         </div>
       </div>
     </div>

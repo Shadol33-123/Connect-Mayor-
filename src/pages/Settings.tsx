@@ -5,7 +5,6 @@ import { supabase } from '@/lib/supabaseClient';
 import { Card } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { useNavigate } from 'react-router-dom';
-import { formatRUT as fmtRUT, validateRUT, rutLengthValid } from '@/lib/rut';
 
 export default function Settings() {
   const { user, signOut } = useAuth();
@@ -16,7 +15,6 @@ export default function Settings() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [age, setAge] = useState<number | ''>('');
-  const [rut, setRut] = useState('');
   const [bio, setBio] = useState('');
   const [website, setWebsite] = useState('');
   const [linkedin, setLinkedin] = useState('');
@@ -24,7 +22,7 @@ export default function Settings() {
   const [portfolio, setPortfolio] = useState('');
   const [showAchievements, setShowAchievements] = useState(true);
   const [showProgress, setShowProgress] = useState(true);
-  const [showPersonal, setShowPersonal] = useState(false);
+  const [showPersonal, setShowPersonal] = useState(false); // controla solo edad
   const [showLinks, setShowLinks] = useState(true);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,32 +36,26 @@ export default function Settings() {
       setFirstName(p.first_name || '');
       setLastName(p.last_name || '');
       setAge(p.age ?? '');
-  setRut(p.rut || '');
       setBio(p.bio || '');
-  setWebsite(p.website || '');
-  setLinkedin(p.linkedin || '');
-  setGithub(p.github || '');
-  setPortfolio(p.portfolio || '');
+      setWebsite(p.website || '');
+      setLinkedin(p.linkedin || '');
+      setGithub(p.github || '');
+      setPortfolio(p.portfolio || '');
       setShowAchievements(p.show_achievements ?? true);
       setShowProgress(p.show_progress ?? true);
       setShowPersonal(p.show_personal ?? false);
-  setShowLinks(p.show_links ?? true);
+      setShowLinks(p.show_links ?? true);
     }
   }, [profileQuery.data]);
 
   const usernameIsValid = useMemo(() => /^[a-z0-9_]{3,20}$/i.test(username || ''), [username]);
-  const rutIsValid = useMemo(() => !rut || validateRUT(rut), [rut]);
-  const rutLenOk = useMemo(() => !rut || rutLengthValid(rut), [rut]);
 
   async function saveProfile() {
     if (!user) return;
     setIsLoading(true);
     setStatus(null); 
     setError(null);
-    
     try {
-  if (rut && !validateRUT(rut)) throw new Error('RUT inválido (8-9 dígitos + DV correcto)');
-      // Check username uniqueness if changed
       if (username) {
         if (!usernameIsValid) throw new Error('Nombre de usuario inválido (solo letras, números y _; mínimo 3).');
         const { data: exists } = await supabase
@@ -83,7 +75,6 @@ export default function Settings() {
           first_name: firstName,
           last_name: lastName,
           age: typeof age === 'number' ? age : null,
-          rut,
           bio,
           website: website || null,
           linkedin: linkedin || null,
@@ -94,9 +85,7 @@ export default function Settings() {
           show_progress: showProgress,
           show_personal: showPersonal
         });
-      
       if (error) throw error;
-      
       setStatus('✅ Perfil actualizado correctamente');
       profileQuery.refetch();
     } catch (err: any) {
@@ -110,15 +99,12 @@ export default function Settings() {
     setIsLoading(true);
     setStatus(null); 
     setError(null);
-    
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(
         user?.email || '', 
         { redirectTo: window.location.origin + '/login' }
       );
-      
       if (error) throw error;
-      
       setStatus('📧 Se envió un email para restablecer tu contraseña');
     } catch (err: any) {
       setError('❌ Error: ' + err.message);
@@ -237,15 +223,10 @@ export default function Settings() {
                   <input type="text" value={lastName} onChange={(e)=>setLastName(e.target.value)} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
                 </div>
               </div>
-        <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Edad</label>
                   <input type="number" min={0} value={age} onChange={(e)=>setAge(e.target.value === '' ? '' : Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">RUT</label>
-          <input type="text" value={rut} onChange={(e)=>setRut(fmtRUT(e.target.value))} className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${(rut && (!rutLenOk || !rutIsValid)) ? 'border-red-400' : ''}`} />
-          {rut && (!rutLenOk || !rutIsValid) && <div className="text-xs text-red-600 mt-1">RUT inválido (8-9 dígitos + DV)</div>}
                 </div>
               </div>
               <div>
@@ -275,7 +256,7 @@ export default function Settings() {
               
               <Button 
                 onClick={saveProfile} 
-                disabled={!!(isLoading || !usernameIsValid || (rut && (!rutLenOk || !rutIsValid)))}
+                disabled={!!(isLoading || !usernameIsValid)}
                 className="w-full sm:w-auto"
               >
                 {isLoading ? 'Guardando...' : 'Guardar cambios'}
@@ -329,8 +310,8 @@ export default function Settings() {
               </div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-medium text-gray-900">Mostrar datos personales</h3>
-                  <p className="text-sm text-gray-600">Edad y RUT en el perfil público.</p>
+                  <h3 className="font-medium text-gray-900">Mostrar edad</h3>
+                  <p className="text-sm text-gray-600">Controla si tu edad es visible en el perfil público.</p>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input type="checkbox" className="sr-only peer" checked={showPersonal} onChange={(e)=>setShowPersonal(e.target.checked)} />
@@ -357,7 +338,6 @@ export default function Settings() {
                   <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                 </label>
               </div>
-              
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-medium text-gray-900">Sonidos de la aplicación</h3>

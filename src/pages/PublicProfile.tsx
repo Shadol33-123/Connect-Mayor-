@@ -233,7 +233,7 @@ export default function PublicProfile() {
             <h2 className="text-lg font-semibold mb-4">Datos</h2>
             <ul className="text-sm text-slate-700 space-y-1">
               {data.age !== null && <li>Edad: {data.age}</li>}
-              {data.rut && <li>RUT: {data.rut}</li>}
+              {/* RUT oculto / no almacenado */}
             </ul>
           </Card>
         ) : (

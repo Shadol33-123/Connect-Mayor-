@@ -25,7 +25,7 @@ export default function EmpresaContact() {
         <Card className="p-6">
           <h2 className="text-lg font-semibold mb-3">Información de contacto</h2>
           <div className="text-sm text-slate-700 space-y-2">
-            <div>Email: <strong>soporte@connectmayor.com</strong></div>
+            <div>Email: <strong><a className="text-blue-700 hover:underline" href="mailto:connect.mayor@outlook.com">connect.mayor@outlook.com</a></strong></div>
             <div>Teléfono: <strong>+56930580543</strong></div>
           </div>
         </Card>

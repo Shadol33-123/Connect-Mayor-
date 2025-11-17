@@ -1,10 +1,14 @@
+import LogoRound from '@/components/LogoRound';
 import Button from '@/components/ui/Button';
 import OutlineButton from '@/components/ui/OutlineButton';
 import Pill from '@/components/ui/Pill';
 import { Card } from '@/components/ui/Card';
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import MiniSignupTutorial from '@/components/MiniSignupTutorial';
 
 export default function Home() {
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   return (
     <div className="min-h-screen">
       {/* Hero full-bleed */}
@@ -18,7 +22,7 @@ export default function Home() {
             <p className="text-base sm:text-lg md:text-xl text-blue-50 mb-8">Clases simples, ejercicios guiados y una plataforma que acompaña <span className="font-bold text-cyan-200">¡sin enredos!</span></p>
             <div className="flex flex-col sm:flex-row gap-4 mb-6">
               <Link to="/lessons"><Button className="text-base px-8 py-3">🚀 Empezar ahora</Button></Link>
-              <OutlineButton size="lg">🎯 Hacer test</OutlineButton>
+              <OutlineButton size="lg" onClick={() => setTutorialOpen(true)}>📘 Mini tutorial de registro</OutlineButton>
             </div>
             <div className="flex flex-wrap items-center gap-6 sm:gap-10 text-white/95">
               <div className="flex items-center gap-2 text-sm md:text-base"><span className="w-3 h-3 rounded-full bg-cyan-200"></span>120+ estudiantes</div>
@@ -29,7 +33,9 @@ export default function Home() {
           <div>
             <div className="relative rounded-3xl p-4 sm:p-6 bg-white/20 backdrop-blur shadow-2xl">
               <div className="aspect-video rounded-2xl bg-white/70 grid place-items-center">
-                <img src="/logo.png" className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full shadow-2xl" alt="Connect" />
+                <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full shadow-2xl overflow-hidden bg-white">
+                  <LogoRound className="w-full h-full" />
+                </div>
               </div>
               <div className="absolute -bottom-6 left-6 bg-white rounded-2xl shadow-xl px-4 py-3 text-slate-800">
                 <div className="text-2xl font-extrabold">120+</div>
@@ -39,6 +45,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+  <MiniSignupTutorial open={tutorialOpen} onClose={() => setTutorialOpen(false)} />
 
       {/* ¿Por qué elegir? */}
       <section className="px-4 sm:px-6 lg:px-12 py-16 bg-white text-slate-900">
@@ -119,15 +126,16 @@ function LessonCard({ title, description }: { title: string; description: string
         <h4 className="text-2xl font-extrabold text-blue-700 mb-3 leading-tight text-center">{title}</h4>
         <p className="text-slate-600 mb-4 text-sm md:text-base text-center">{description}</p>
       </div>
-      <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-        <div className="h-full w-1/6 bg-gradient-to-r from-blue-500 to-cyan-500" />
-      </div>
-      <div className="flex flex-col items-center gap-2 mt-4">
+      <div className="flex justify-center mt-2">
         <Link to="/lessons"><Button className="bg-sky-600 hover:bg-sky-700 focus:ring-sky-600 text-white px-6">Ver</Button></Link>
-        <span className="text-xs text-slate-400">0% progreso</span>
       </div>
     </Card>
   );
+}
+
+// Tutorial modal (portal-less simple overlay)
+function TutorialOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return <MiniSignupTutorial open={open} onClose={onClose} />;
 }
 
 function CTA({ title, action, gradient, children }: { title: string; action: string; gradient: string; children: React.ReactNode }) {

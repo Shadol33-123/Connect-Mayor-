@@ -10,27 +10,22 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Logo" className="w-10 h-10 rounded-full ring-2 ring-blue-400/30" />
+              <img src="/logo.svg" alt="Logo" className="w-10 h-10 rounded-full ring-2 ring-blue-400/30 bg-slate-900" />
               <span className="text-xl font-bold">Connect! Mayor</span>
             </div>
             <p className="text-sm leading-relaxed text-slate-400">Aprender tecnología puede ser simple y motivador. Ofrecemos rutas guiadas, ejercicios prácticos y un progreso claro para personas mayores y principiantes.</p>
             <div className="flex gap-3 mt-4" aria-label="Redes sociales">
-              <Social href="#" label="Twitter">
+              <Social href="https://x.com/ConnectMayor" label="X (Twitter)">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                  <path d="M22 5.92c-.63.28-1.3.48-2 .57a3.48 3.48 0 0 0-6 3v.5A9.9 9.9 0 0 1 3 5.16a3.48 3.48 0 0 0 1.08 4.64c-.5 0-.98-.15-1.4-.38v.04c0 1.7 1.2 3.12 2.8 3.45-.44.12-.9.16-1.37.06.39 1.2 1.5 2.06 2.85 2.09A6.95 6.95 0 0 1 2 19.5a9.86 9.86 0 0 0 5.3 1.55c6.36 0 9.85-5.28 9.85-9.85v-.45A7.05 7.05 0 0 0 22 5.92z" fill="currentColor" />
+                  <path d="M18.9 2H21l-4.6 5.3L22 22h-6.8l-3.9-7-4.5 5H3l5-5.7L2 2h6.9l3.5 6.4L18.9 2zm-2.4 18h1.2L8.1 4H6.9l9.6 16z" fill="currentColor"/>
                 </svg>
               </Social>
-              <Social href="#" label="Facebook">
+              <Social href="https://www.instagram.com/connect.mayor/" label="Instagram">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                  <path d="M22 12a10 10 0 1 0-11.5 9.9v-7h-2.2v-2.9h2.2V9.2c0-2.2 1.3-3.4 3.3-3.4.95 0 1.95.17 1.95.17v2.15h-1.1c-1.08 0-1.42.67-1.42 1.35v1.65h2.42l-.39 2.9h-2.03v7A10 10 0 0 0 22 12z" fill="currentColor" />
+                  <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 5a5 5 0 1 0 .001 10.001A5 5 0 0 0 12 7zm6.5-.75a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z" fill="currentColor"/>
                 </svg>
               </Social>
-              <Social href="#" label="WhatsApp">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-                  <path d="M20.5 3.5A11 11 0 1 0 22 12a10.9 10.9 0 0 0-1.5-8.5zM12 20.5c-1.2 0-2.4-.3-3.5-.8L5 21l1.8-3.4A8.5 8.5 0 1 1 20.5 12 8.4 8.4 0 0 1 12 20.5zM17 14.5c-.3-.1-1.8-.9-2-.9s-.4-.1-.6.1-.7.9-.8 1.1-.3.2-.6.1c-.6-.2-1.9-.7-3.5-2.1-1.3-1.2-2.1-2.7-2.3-3.3-.2-.6 0-.9.2-1.1.2-.2.4-.4.6-.6.2-.2.3-.4.5-.6.1-.2.1-.4 0-.6-.1-.2-.6-1.5-.8-2-.2-.5-.5-.4-.7-.4-.2 0-.4 0-.6 0-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.1 3 1.2 3.2c.1.2 2 3.1 5.3 4.3 3.5 1.3 3.5 0 4.1-.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.1-1.4-.1-.1-.4-.2-.7-.3z" fill="currentColor" />
-                </svg>
-              </Social>
-              <Social href="#" label="YouTube">
+              <Social href="https://www.youtube.com/@ConnectMayor" label="YouTube">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
                   <path d="M21.8 8.1s-.2-1.6-.8-2.3c-.8-.9-1.7-.9-2.1-1-2.9-.2-7.25-.2-7.25-.2s-4.34 0-7.25.2c-.4 0-1.3.1-2.1 1-.6.7-.8 2.3-.8 2.3S1.7 9.9 1.7 11.7v.6c0 1.8.4 3.6.4 3.6s.2 1.6.8 2.3c.8.9 1.9.9 2.4 1 1.7.1 7.1.2 7.1.2s4.34 0 7.25-.2c.4 0 1.3-.1 2.1-1 .6-.7.8-2.3.8-2.3s.4-1.8.4-3.6v-.6c0-1.8-.4-3.6-.4-3.6zM10 14.5V8.5l5 3-5 3z" fill="currentColor" />
                 </svg>
@@ -49,7 +44,6 @@ export default function Footer() {
           {/* Aprendizaje */}
           <FooterGroup title="Aprendizaje">
             <FooterLink to="/exercises">Ejercicios guiados</FooterLink>
-            <FooterLink to="/coaches">Entrenadores</FooterLink>
             <FooterLink to="/getting-started">Primeros pasos</FooterLink>
             <FooterLink to="/icons">Iconos comunes</FooterLink>
           </FooterGroup>
@@ -57,8 +51,6 @@ export default function Footer() {
           {/* Empresa */}
           <FooterGroup title="Empresa">
             <FooterLink to="/about">Quiénes somos</FooterLink>
-            <FooterLink to="/blog">Blog</FooterLink>
-            <FooterLink to="/testimonials">Testimonios</FooterLink>
             <FooterLink to="/contact">Contacto</FooterLink>
           </FooterGroup>
 
@@ -84,7 +76,7 @@ export default function Footer() {
             </form>
             <p className="text-[11px] text-slate-500">Al suscribirte aceptas nuestras políticas de privacidad.</p>
             <div className="mt-6 space-y-2 text-sm">
-              <div className="flex items-center gap-2"><SvgMail /><span>soporte@connectmayor.com</span></div>
+              <div className="flex items-center gap-2"><SvgMail /><span><a href="mailto:connect.mayor@outlook.com" className="hover:text-white">connect.mayor@outlook.com</a></span></div>
               <div className="flex items-center gap-2"><SvgPhone /><span>+56930580543</span></div>
             </div>
           </div>

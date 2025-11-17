@@ -140,8 +140,8 @@ export default function Login() {
                 username: username.toLowerCase(),
                 first_name: firstName,
                 last_name: lastName,
-                age: typeof age === 'number' ? age : null,
-                rut: rut,
+                age: typeof age === 'number' ? age : null
+                // rut eliminado (no se almacena)
               };
               if (session?.user) {
                 if (rut && !validateRUT(rut)) throw new Error('RUT inválido (debe tener 8 o 9 dígitos antes del DV y DV correcto).');
@@ -151,14 +151,14 @@ export default function Login() {
                   first_name: profilePayload.first_name || null,
                   last_name: profilePayload.last_name || null,
                   age: profilePayload.age,
-                  rut: profilePayload.rut || null,
+                  rut: null,
                   display_name: `${firstName} ${lastName}`.trim() || null
                 });
                 setMessage('Cuenta creada e iniciada.');
                 setMode('login');
               } else {
                 // Persistir para cuando el usuario confirme email y regrese
-                localStorage.setItem('pending_profile', JSON.stringify(profilePayload));
+                localStorage.setItem('pending_profile', JSON.stringify(profilePayload)); // sin rut
                 setMessage('Cuenta creada. Revisa tu correo para confirmar. Si no llega (desarrollo), ve al dashboard de Supabase > Auth > Users y confirma manualmente.');
                 setMode('login');
               }
@@ -191,10 +191,7 @@ export default function Login() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <input className="w-full border rounded px-3 py-2" type="number" min={0} placeholder="Edad" value={age} onChange={(e)=>setAge(e.target.value === '' ? '' : Number(e.target.value))} />
-                <div>
-                  <input className={`w-full border rounded px-3 py-2 ${(rut && (!rutOk || !rutLenOk)) ? 'border-red-400' : ''}`} placeholder="RUT (x.xxx.xxx-x)" value={rut} onChange={(e)=>setRut(formatRUT(e.target.value))} />
-                  {rut && (!rutLenOk || !rutOk) && <div className="text-xs text-red-600 mt-1">RUT inválido (8-9 dígitos + DV correcto)</div>}
-                </div>
+                {/* Campo RUT retirado por política de privacidad */}
               </div>
             </div>
           )}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAcceptedFriends } from '@/hooks/useAcceptedFriends';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabaseClient';
@@ -84,6 +84,7 @@ export default function ChatDock() {
   const [open, setOpen] = useState(false);
   const [activeFriend, setActiveFriend] = useState<string | null>(null);
   const [input, setInput] = useState('');
+  const [friendSearch, setFriendSearch] = useState('');
   const { messages, send, hasMore, loadMore } = useConversation(activeFriend);
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -131,30 +132,85 @@ export default function ChatDock() {
     return new Date(lastMsg.created_at) > new Date(lastSeenAt);
   };
 
+  const filteredFriends = useMemo(() => {
+    const q = friendSearch.trim().toLowerCase();
+    const list = friends.data || [];
+    if (!q) return list;
+    return list.filter((f: any) => (f.username || '').toLowerCase().includes(q) || (f.display_name || '').toLowerCase().includes(q));
+  }, [friends.data, friendSearch]);
+
+  const unreadCount = useMemo(() => {
+    return (friends.data || []).reduce((acc: number, f: any) => acc + (unread(f.user_id) ? 1 : 0), 0);
+  }, [friends.data, reads, messages, activeFriend]);
+
+  // Close on ESC
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!user) return null;
 
   return (
-  <div className="fixed bottom-4 right-4 z-50" role="dialog" aria-label="Chat flotante">
-      {!open && (
-  <Button onClick={()=>setOpen(true)} className="shadow-lg transition-all duration-300" aria-label="Abrir chat" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setOpen(true); }}>Chat</Button>
+  <div className="fixed bottom-5 right-5 z-50" role="dialog" aria-label="Chat flotante">
+    {!open && (
+        <button
+          onClick={()=>setOpen(true)}
+      className="relative w-16 h-16 rounded-full bg-emerald-600 text-white shadow-2xl grid place-items-center hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60 transition-all duration-300"
+          aria-label="Abrir chat"
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M4 5h16v10a2 2 0 0 1-2 2H8l-4 3V7a2 2 0 0 1 2-2z" fill="currentColor"/>
+          </svg>
+      {unreadCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1.5 rounded-full bg-rose-600 text-[11px] font-semibold grid place-items-center shadow">{unreadCount}</span>}
+        </button>
       )}
       {open && (
         <div
-          className="w-[420px] h-[520px] bg-white rounded-xl shadow-xl flex flex-col border transition-all duration-300 ease-in-out"
-          style={{ opacity: open ? 1 : 0, transform: open ? 'scale(1)' : 'scale(0.95)' }}
+          className="w-[min(92vw,420px)] h-[min(70vh,560px)] md:w-[420px] md:h-[560px] rounded-2xl shadow-2xl flex flex-col border bg-white/85 backdrop-blur supports-[backdrop-filter]:bg-white/70 transition-all duration-300 ease-out"
+          style={{ opacity: open ? 1 : 0, transform: open ? 'translateY(0) scale(1)' : 'translateY(8px) scale(0.98)' }}
         >
-          <div className="flex items-center justify-between px-3 py-2 border-b">
-            <span className="font-semibold text-sm">Chat</span>
-            <button onClick={()=>setOpen(false)} className="text-xs text-slate-500 hover:text-slate-700 transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Cerrar chat" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setOpen(false); }}>Cerrar</button>
+          <div className="flex items-center justify-between px-4 py-3 border-b bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-t-2xl">
+            {(() => {
+              const f = (friends.data || []).find((x: any) => x.user_id === activeFriend);
+              if (f) {
+                return (
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-white/20 grid place-items-center font-bold">
+                      {(f.display_name?.[0] || f.username?.[0] || 'U').toUpperCase()}
+                    </div>
+                    <div className="leading-tight">
+                      <div className="text-sm font-semibold">@{f.username}</div>
+                      <div className="text-[10px] opacity-90">Amigos</div>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div className="text-sm font-semibold">Amigos ({(friends.data||[]).length})</div>
+              );
+            })()}
+            <div className="flex items-center gap-2">
+              {activeFriend && (
+                <button onClick={()=>setActiveFriend(null)} className="px-2 py-1 text-[10px] rounded bg-white/10 hover:bg-white/20">← Amigos</button>
+              )}
+              <button onClick={()=>setOpen(false)} className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center focus-visible:ring-2 focus-visible:ring-white transition" aria-label="Cerrar chat">
+                ✕
+              </button>
+            </div>
           </div>
           <div className="flex-1 flex">
-            <aside className="w-36 border-r overflow-y-auto bg-slate-50/40">
+            <aside className="w-44 border-r overflow-y-auto bg-slate-50/50">
+              <div className="p-2 border-b bg-white/70">
+                <input value={friendSearch} onChange={e=>setFriendSearch(e.target.value)} placeholder="Buscar amigos" className="w-full px-2 py-1 border rounded-lg text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              </div>
               <ul className="text-[11px]">
-                {(friends.data||[]).map(f => (
+                {filteredFriends.map((f: any) => (
                   <li key={f.user_id} className="transition-all duration-300">
                     <button
                       onClick={()=>setActiveFriend(f.user_id)}
-                      className={`w-full text-left px-2 py-3 hover:bg-white flex items-center gap-2 relative ${activeFriend===f.user_id?'bg-white shadow-inner':''} transition-all duration-200`}
+                      className={`w-full text-left px-2 py-3 hover:bg-white flex items-center gap-2 relative ${activeFriend===f.user_id?'bg-white shadow-inner':''} transition-colors duration-200`}
                     >
                       <div className="w-8 h-8 rounded-full bg-slate-200 grid place-items-center text-[11px] font-semibold text-slate-700 overflow-hidden transition-all duration-200">
                         {(f.display_name?.[0] || f.username?.[0] || 'U').toUpperCase()}
@@ -163,11 +219,11 @@ export default function ChatDock() {
                         <div className="font-semibold truncate">@{f.username}</div>
                         <div className="truncate text-[10px] text-slate-500">{f.display_name || '—'}</div>
                       </div>
-                      {unread(f.user_id) && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500" />}
+                      {unread(f.user_id) && <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />}
                     </button>
                   </li>
                 ))}
-                {(friends.data||[]).length === 0 && <li className="px-2 py-2 text-[10px] text-slate-400">Sin amigos</li>}
+                {(filteredFriends||[]).length === 0 && <li className="px-2 py-2 text-[10px] text-slate-400">Sin amigos</li>}
               </ul>
             </aside>
             <section className="flex-1 flex flex-col">
@@ -180,20 +236,23 @@ export default function ChatDock() {
                     </div>
                   )}
                   {messages.map(m => (
-                    <div key={m.id} className={`max-w-[75%] px-3 py-2 rounded-lg text-xs ${m.sender_id===user.id?'bg-blue-600 text-white ml-auto':'bg-slate-100 text-slate-700'}`}>{m.body}</div>
+                    <div key={m.id} className={`max-w-[75%] px-3 py-2 rounded-2xl text-xs shadow-sm ${m.sender_id===user.id?'bg-emerald-600 text-white ml-auto':'bg-white text-slate-700 border'}`}>{m.body}</div>
                   ))}
                   <div ref={endRef} />
                 </div>
               )}
               <form
                 onSubmit={e=>{e.preventDefault(); send(input); setInput('');}}
-                className="p-2 border-t flex gap-2"
+                className="p-2 border-t flex gap-2 bg-white/70"
               >
                 <input
                   value={input}
                   onChange={e=>setInput(e.target.value)}
-                  placeholder="Escribe un mensaje"
-                  className="flex-1 px-2 py-1 border rounded text-xs"
+                  placeholder={(() => {
+                    const f = (friends.data || []).find((x: any) => x.user_id === activeFriend);
+                    return f ? `Mensaje para @${f.username}` : 'Escribe un mensaje';
+                  })()}
+                  className="flex-1 px-3 py-2 border rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   disabled={!activeFriend}
                 />
                 <Button type="submit" className="text-xs" disabled={!activeFriend || !input.trim()}>Enviar</Button>

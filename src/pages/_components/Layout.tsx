@@ -39,7 +39,8 @@ function CompleteProfileModal({ open, onClose }: { open: boolean; onClose: () =>
         first_name: firstName || null,
         last_name: lastName || null,
         age: typeof age === 'number' ? age : null,
-        rut: rut || null,
+        // rut suprimido por privacidad: se fuerza NULL
+        rut: null,
         display_name: `${firstName} ${lastName}`.trim() || null
       });
       await refetch();
@@ -85,10 +86,7 @@ function CompleteProfileModal({ open, onClose }: { open: boolean; onClose: () =>
           <input className="border rounded px-3 py-2" placeholder="Nombre" value={firstName} onChange={(e)=>setFirstName(e.target.value)} />
           <input className="border rounded px-3 py-2" placeholder="Apellido" value={lastName} onChange={(e)=>setLastName(e.target.value)} />
           <input className="border rounded px-3 py-2" type="number" min={0} placeholder="Edad" value={age} onChange={(e)=>setAge(e.target.value===''?'':Number(e.target.value))} />
-          <div className="col-span-2 grid gap-1">
-            <input className={`border rounded px-3 py-2 ${rut && (!rutLenOk || !rutOk) ? 'border-red-400' : ''}`} placeholder="RUT" value={rut} onChange={(e)=>setRut(fmtRUT(e.target.value))} />
-            {rut && (!rutLenOk || !rutOk) && <span className="text-xs text-red-600">RUT inválido (8-9 dígitos + DV)</span>}
-          </div>
+          {/* Campo RUT eliminado (no se persiste identificador) */}
         </div>
         {error && <div className="text-sm text-red-600">{error}</div>}
         <div className="flex justify-end gap-2 pt-2">

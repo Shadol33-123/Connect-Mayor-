@@ -1,12 +1,15 @@
+import LogoRound from '@/components/LogoRound';
 import { useState } from 'react';
 import Button from '@/components/ui/Button';
 import { useNavigate } from 'react-router-dom';
+import MiniSignupTutorial from '@/components/MiniSignupTutorial';
 
 export default function Hero() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
   const [fails, setFails] = useState(0);
   const navigate = useNavigate();
+  const [tutorialOpen, setTutorialOpen] = useState(false);
 
   const handleLeftClick = () => {
     if (step === 1) setStep(2); else if (step > 0) handleFail();
@@ -45,7 +48,7 @@ export default function Hero() {
             <p className="text-lg md:text-xl text-blue-50 max-w-lg mb-8">Clases simples, ejercicios guiados y una comunidad que acompaña <span className="font-bold text-cyan-200">¡sin enredos!</span></p>
           <div className="flex flex-col sm:flex-row gap-3 mb-8">
             <Button onClick={() => navigate('/lessons')} className="text-lg py-3">🚀 Empezar ahora</Button>
-            <Button variant="ghost" onClick={startTest} className="text-lg py-3 border border-white/30 text-white hover:bg-white/10">🎯 Hacer test</Button>
+            <Button variant="ghost" onClick={() => setTutorialOpen(true)} className="text-lg py-3 border border-white/30 text-white hover:bg-white/10">📘 Mini tutorial de registro</Button>
           </div>
           <div className="flex flex-wrap gap-6 text-sm text-blue-100">
             <div className="flex items-center gap-2"><span className="w-3 h-3 bg-cyan-300 rounded-full animate-pulse" />120+ estudiantes</div>
@@ -68,10 +71,13 @@ export default function Hero() {
               )}
             </div>
           )}
-        </div>
+  </div>
+  <MiniSignupTutorial open={tutorialOpen} onClose={() => setTutorialOpen(false)} />
         <div className="relative">
           <div className="aspect-video bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center shadow-xl">
-            <img src="/logo.png" alt="Connect" className="w-48 h-48 rounded-full border-8 border-white shadow" />
+            <div className="w-48 h-48 rounded-full border-8 border-white shadow overflow-hidden bg-white">
+              <LogoRound className="w-full h-full" />
+            </div>
           </div>
         </div>
       </div>

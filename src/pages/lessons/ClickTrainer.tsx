@@ -189,13 +189,12 @@ export default function ClickTrainer({ lessonId }: Props) {
       <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-6">
         <h2 className="text-2xl font-bold mb-2 text-emerald-800">¡Completado!</h2>
         <p className="mb-2">Has conseguido {points} puntos. ¡Buen trabajo!</p>
-        <p className="mb-2 text-sm text-slate-600">Al reclamar, se enviará la ID de la lección para registrar la XP: <code className="bg-white px-2 py-1 rounded text-xs">{lessonId}</code></p>
         <div className="flex items-center justify-center gap-3 mt-3">
-          <Button onClick={claim} disabled={claiming}>{claiming ? 'Registrando...' : 'Reclamar XP'}</Button>
+          <Button onClick={claim} disabled={claiming || completed}>{claiming ? 'Registrando...' : (completed ? 'Reclamado' : 'Reclamar XP')}</Button>
           <Button variant="ghost" onClick={()=>setPhase('intro')}>Volver</Button>
         </div>
         {feedback && <div className="mt-3 text-red-600">{feedback}</div>}
-        {completed && <div className="mt-3 text-green-600">XP registrada. Puedes volver al inicio.</div>}
+        {completed && <div className="mt-3 text-green-600">XP registrada.</div>}
       </div>
     </div>
   );

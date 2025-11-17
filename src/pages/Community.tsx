@@ -30,6 +30,7 @@ function getState(reqs: FriendRequest[], myId: string, otherId: string): 'self'|
 export default function Community() {
   const { user } = useAuth();
   const [q, setQ] = useState('');
+  const [postFilter, setPostFilter] = useState<'all'|'friends'|'saved'|'mine'>('all');
   const qc = useQueryClient();
   const term = useMemo(() => q.trim().toLowerCase(), [q]);
 
@@ -61,6 +62,16 @@ export default function Community() {
     },
     enabled: !!user
   });
+  const friendIds = useMemo(() => {
+    const me = user?.id;
+    const acc = new Set<string>();
+    (requests.data||[]).forEach(r => {
+      if (r.status !== 'accepted') return;
+      if (r.requester_id === me) acc.add(r.receiver_id);
+      if (r.receiver_id === me) acc.add(r.requester_id);
+    });
+    return acc;
+  }, [requests.data, user?.id]);
 
   const sendRequest = useMutation({
     mutationFn: async (otherId: string) => {
@@ -179,17 +190,30 @@ export default function Community() {
 
   return (
     <div className="max-w-7xl mx-auto p-6 space-y-8">
-      <div className="space-y-3">
-        <h1 className="text-3xl font-bold tracking-tight">Comunidad</h1>
-        <p className="text-sm text-slate-600">Explora perfiles y expande tu red profesional. Construye conexiones de valor.</p>
-        <div className="relative">
-          <input
-            value={q}
-            onChange={e=>setQ(e.target.value)}
-            placeholder="Buscar por usuario (@username) o nombre completo"
-            className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
-          />
-          {profiles.isFetching && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-500">Buscando...</span>}
+      {/* Hero */}
+      <div className="relative overflow-hidden rounded-2xl">
+        <div className="absolute inset-0 bg-gradient-to-r from-sky-50 via-emerald-50 to-indigo-50" />
+        <div className="relative p-6 space-y-3">
+          <h1 className="text-3xl font-bold tracking-tight">Comunidad</h1>
+          <p className="text-sm text-slate-600">Explora perfiles y expande tu red profesional. Construye conexiones de valor.</p>
+          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+            <div className="relative flex-1">
+              <input
+                value={q}
+                onChange={e=>setQ(e.target.value)}
+                placeholder="Buscar por usuario (@username) o nombre completo"
+                className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+              />
+              {profiles.isFetching && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-slate-500">Buscando...</span>}
+            </div>
+            <div className="flex bg-white border rounded-xl px-2 py-1 shadow-sm text-xs">
+              {(['all','friends','saved','mine'] as const).map(v => (
+                <button key={v} onClick={()=>setPostFilter(v)} className={`px-3 py-2 rounded-lg ${postFilter===v ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}`}>
+                  {v==='all'?'Todos':v==='friends'?'Amigos':v==='saved'?'Guardados':'Míos'}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -282,12 +306,17 @@ export default function Community() {
           </Card>
         )}
 
-        <div className="space-y-4">
+  <div className="space-y-4 relative">
           {posts.isLoading && Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-xl" />)}
-          {posts.data && posts.data.length > 0 ? (
+          {(() => {
+            let list = posts.data || [];
+            if (postFilter === 'friends' && user) list = list.filter(p => friendIds.has(p.user_id));
+            if (postFilter === 'saved' && user) list = list.filter(p => p.is_saved);
+            if (postFilter === 'mine' && user) list = list.filter(p => p.user_id === user.id);
+            return list.length > 0 ? (
             <div className="relative max-h-96 overflow-y-auto scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
               <div className="space-y-4">
-                {posts.data.map(post => (
+                {list.map(post => (
                   <PostCard
                     key={post.id}
                     post={post}
@@ -298,9 +327,22 @@ export default function Community() {
                 ))}
               </div>
             </div>
-          ) : (
-            !posts.isLoading && <Card className="rounded-2xl p-6 text-center text-slate-500">No hay posts aún. ¡Sé el primero en compartir!</Card>
-          )}
+            ) : (
+              !posts.isLoading && (
+                <Card className="rounded-2xl p-8 text-center space-y-3">
+                  <div className="text-2xl">🗨️</div>
+                  <div className="text-slate-700 font-medium">Aún no hay publicaciones</div>
+                  <div className="text-slate-500 text-sm">Inicia la conversación compartiendo una pregunta o experiencia.</div>
+                  {user && (
+                    <div>
+                      <Button onClick={() => setShowCreatePost(true)}>Crear tu primer post</Button>
+                    </div>
+                  )}
+                </Card>
+              )
+            );
+          })()}
+          {/* Floating create post removed per request */}
         </div>
       </div>
     </div>
@@ -396,26 +438,26 @@ function PostCard({ post, onLike, onSave, user }: { post: Post; onLike: () => vo
           </div>
           <h3 className="text-lg font-semibold mt-1">{post.title}</h3>
           <p className="text-slate-700 mt-2 whitespace-pre-wrap">{post.content}</p>
-          <div className="flex items-center gap-4 mt-4">
+          <div className="flex items-center gap-2 mt-4">
             <button
               onClick={onLike}
-              className={`flex items-center gap-1 text-sm ${post.is_liked ? 'text-red-500' : 'text-slate-500'} hover:text-red-500`}
+              className={`px-3 py-1 rounded-full text-sm border transition-colors ${post.is_liked ? 'bg-red-50 text-red-600 border-red-200' : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'}`}
             >
-              ❤️ {post.likes_count}
+              <span className="mr-1">❤️</span> {post.likes_count}
             </button>
             <button
               onClick={() => {
                 setShowComments(!showComments);
                 if (!showComments) loadComments();
               }}
-              className="flex items-center gap-1 text-sm text-slate-500 hover:text-blue-500"
+              className="px-3 py-1 rounded-full text-sm border bg-white text-slate-600 hover:bg-slate-50 border-slate-200"
             >
-              💬 {post.comments_count}
+              <span className="mr-1">💬</span> {post.comments_count}
             </button>
             {user && (
               <button
                 onClick={onSave}
-                className={`flex items-center gap-1 text-sm ${post.is_saved ? 'text-yellow-500' : 'text-slate-500'} hover:text-yellow-500`}
+                className={`px-3 py-1 rounded-full text-sm border transition-colors ${post.is_saved ? 'bg-yellow-50 text-amber-600 border-amber-200' : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'}`}
               >
                 {post.is_saved ? '⭐ Guardado' : '☆ Guardar'}
               </button>
